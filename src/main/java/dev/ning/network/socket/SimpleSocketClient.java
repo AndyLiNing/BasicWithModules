@@ -16,16 +16,24 @@ public class SimpleSocketClient {
 
         try(Socket socket = new Socket("localhost", port);
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            Scanner scanner = new Scanner(System.in)
         ) {
-            System.out.println("Enter a message: ");
-            var scanner = new Scanner(System.in);
-            var msg = scanner.nextLine();
-            // Send message to socker server
-            out.println(msg);
-            // Read server response
-            String response = in.readLine();
-            System.out.println("Client received: " + response);
+            int counter = 1;
+            while (true) {
+
+                System.out.println("Enter a message " + counter + ": ");
+                var msg = scanner.nextLine();
+                counter++;
+                if (msg.equalsIgnoreCase("quit")) {
+                   break;
+                }
+                // Send message to socket server
+                out.println(msg);
+                // Read server response
+                String response = in.readLine();
+                System.out.println("Client received: " + response);
+            }
         }
         catch (UnknownHostException e) {
             System.out.println("Server not found: " + e.getMessage());

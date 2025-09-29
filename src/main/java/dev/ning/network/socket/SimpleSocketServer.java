@@ -10,23 +10,48 @@ import java.net.Socket;
 public class SimpleSocketServer {
 
     public static void main(String[] args) {
-        int port = 1234;
+        final int port = 1234;
         try (ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Before Server Socker Accept");
-            try(Socket socket = serverSocket.accept();
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);) {
-                String message = in.readLine();
-                System.out.println("Server received Message: " + message);
-
-                // Send message to socker client
-                out.println("Server received : " + message);
-
-                // Send message to socker client
-                out.println("Server received : " + message);
+            System.out.println("Before Server Socket Accept");
+            while (true) {
+                Socket socket = serverSocket.accept();
+                new Thread(() -> apply(socket)).start();
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    private static void apply(Socket socket) {
+        try(socket;
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)){
+            String message;
+            while ((message = in.readLine()) != null){
+                System.out.println("Server received Message: " + message);
+                // Send message to socker client
+                out.println(message);
+            }
+
+            } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    private static void apply2(Socket socket) {
+        try (
+                socket;
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
+        ) {
+            String message;
+            while ((message = in.readLine()) != null) {
+                System.out.println("Server received Message: " + message);
+                out.println("Server received : " + message);
+            }
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
         }
     }
 }
