@@ -1,5 +1,5 @@
 
-package dev.ning.network.socket;
+package dev.ning.network.socket.SimpleSocket;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -8,12 +8,12 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.Scanner;
+import java.util.concurrent.ExecutorService;
 
 public class SimpleSocketClient {
 
     public static void main(String[] args) {
         int port = 1234;
-
         try(Socket socket = new Socket("localhost", port);
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));

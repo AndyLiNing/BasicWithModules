@@ -1,4 +1,4 @@
-package dev.ning.network.socket;
+package dev.ning.network.socket.SimpleSocket;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -6,16 +6,21 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class SimpleSocketServer {
 
     public static void main(String[] args) {
         final int port = 1234;
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+
+        try ( ExecutorService executor = Executors.newFixedThreadPool(10);
+              ServerSocket serverSocket = new ServerSocket(port)) {
             System.out.println("Before Server Socket Accept");
             while (true) {
                 Socket socket = serverSocket.accept();
-                new Thread(() -> apply(socket)).start();
+                executor.submit(() -> apply(socket));
+                // new Thread(() -> apply(socket)).start();
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
