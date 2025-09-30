@@ -19,8 +19,9 @@ public class SimpleSocketServer {
             System.out.println("Before Server Socket Accept");
             while (true) {
                 Socket socket = serverSocket.accept();
-                executor.submit(() -> apply(socket));
+                // Spawn a worker thread for this client
                 // new Thread(() -> apply(socket)).start();
+                executor.submit(() -> apply(socket));
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -30,15 +31,15 @@ public class SimpleSocketServer {
     private static void apply(Socket socket) {
         try(socket;
             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)){
-            String message;
-            while ((message = in.readLine()) != null){
-                System.out.println("Server received Message: " + message);
-                // Send message to socker client
-                out.println(message);
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
+                String message;
+                while ((message = in.readLine()) != null){
+                    System.out.println("Server received Message: " + message);
+                    // Send message to socker client
+                    out.println(message);
+                }
             }
-
-            } catch (IOException e) {
+        catch (IOException e) {
             throw new RuntimeException(e);
         }
 
